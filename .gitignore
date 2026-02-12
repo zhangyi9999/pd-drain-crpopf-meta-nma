@@ -1,0 +1,13 @@
+﻿# R project
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Derived data / outputs
+output/
+data/derived/
+
+# OS
+.DS_Store
+Thumbs.db
