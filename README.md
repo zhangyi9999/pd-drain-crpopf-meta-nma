@@ -1,60 +1,39 @@
 ﻿# pd-drain-crpopf-meta-nma
 
-Reproducible R workflow for RCT pairwise meta-analysis and frequentist NMA (CR-POPF outcome, 90-day priority rule).
+R scripts for PD drain strategy meta-analysis, organized from your latest working console workflow.
 
-## 1. Project structure
-- `config/analysis_config.R`: all input paths, column names, treatment nodes, 90-day study IDs.
-- `R/utils.R`: reusable helpers (robust RoB2 CSV reading, NMA extraction, QC manifest).
-- `scripts/`: numbered scripts + `run_all.R` for one-click execution.
-- `data/raw/`: put source files here (not tracked by Git).
-- `output/`: generated figures, tables, logs.
+## Project layout
+- `config/analysis_config.R`: input path, sheet names, key columns, reference treatment.
+- `scripts/00_install_packages.R`: package check/install.
+- `scripts/01_obs_crpopf_e4_vs_c0_forest.R`: OBS direct comparison (`E4 vs C0`) for `cr_popf_events`, with forest plot export.
+- `scripts/04_secondary_outcomes_RCT_auto.R`: batch RCT secondary outcomes (`E* vs C0`, direct comparisons only), output figures + tables + QC.
+- `scripts/05_merge_rct_rr_tables.R`: merge `Table_RCT_*_RR.csv` into summary Excel/CSV.
+- `scripts/run_all.R`: one-click runner.
 
-## 2. Input files (required)
-Put the following files under `data/raw/`:
-1. `表头干净规则清晰.xlsx`
-2. `RoB2_RCT_评估表.csv`
+## Input file
+Put your workbook at:
+- `data/raw/表头干净规则清晰.xlsx`
 
-Default column mapping (editable in `config/analysis_config.R`):
+Default required columns in RCT sheet:
 - `study_id_fixed`
 - `node_code`
 - `arm_n`
-- `cr_popf_events`
+- outcome columns such as `*_events`, optional `*_mean` + `*_sd`
 
-## 3. Reproduce all results
-From project root in R/RStudio:
+## Run
+From repo root in R/RStudio:
 ```r
 source("scripts/run_all.R")
 ```
 
-## 4. Main outputs
-### Figures
-- `output/figures/Figure3_Forest_RCTonly_CRPOPF_90Dpriority.pdf`
-- `output/figures/Figure4_NMA_network_RCT_CRPOPF.pdf`
-- `output/figures/FigureS1_Forest_RCT_90day_only_CRPOPF.pdf`
-- `output/figures/FigureS2_Forest_RCT_exclude_HighRoB_CRPOPF.pdf`
+## Main outputs
+- Forest figures: `output/figures/*.pdf`, `output/figures/*.png`
+- Outcome tables: `output/tables/Table_RCT_*_RR.csv`, `output/tables/Table_RCT_*_MD.csv`
+- QC: `output/tables/QC_RCT_secondary_outcomes.csv`
+- Summary tables:
+  - `output/tables/Table_RCT_summary_primary_secondary.xlsx`
+  - `output/tables/Table_RCT_secondary_summary.csv`
 
-### Tables
-- `output/tables/Table2_pairwise_RCT_CRPOPF.csv`
-- `output/tables/Table2_NMA_RCT_CRPOPF.csv`
-- `output/tables/Table2_CRPOPF_RCT_pairwise_plus_NMA.csv`
-- `output/tables/TableS_S1_90day.csv`
-- `output/tables/TableS_S2_exHigh.csv`
-
-### QC / reproducibility logs
-- `output/logs/sessionInfo.txt`
-- `output/logs/manifest.csv` (file hash + size)
-- `output/tables/QC_RCT_*.csv`
-
-## 5. Script map
-- `01_prepare_pairwise.R`: read/clean arm-level RCT data and build pairwise object.
-- `02_main_analysis.R`: Figure3, Figure4, and Table2 (pairwise + NMA).
-- `03_sensitivity_analysis.R`: Figure S1/S2 and supplemental tables.
-- `04_qc_and_sessioninfo.R`: session info and output manifest.
-
-## 6. Reviewer notes
-- Deprecated `meta` arguments were replaced with current API (`subgroup`, `random/common`, `method.random.ci`).
-- RoB2 CSV ingestion is encoding-robust (handles malformed/encoding edge cases).
-- NMA extraction is robust to `netmeta` object structure differences (`TE.fixed`/`TE.common`, matrix indexing by reference group).
-
-## 7. Data confidentiality
-Raw patient-level data are not included. Share only de-identified aggregate arm-level inputs needed for reproducibility.
+## Notes
+- `run_all.R` continues even if one script fails, and prints the failure reason.
+- OBS script auto-detects cohort/OBS sheets by common keywords.

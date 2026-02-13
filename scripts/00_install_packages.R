@@ -1,5 +1,5 @@
 ﻿required_pkgs <- c(
-  "readxl", "dplyr", "meta", "netmeta", "readr", "tidyr"
+  "readxl", "dplyr", "stringr", "meta", "tidyr", "readr", "writexl", "purrr"
 )
 
 missing_pkgs <- required_pkgs[!vapply(required_pkgs, requireNamespace, logical(1), quietly = TRUE)]
